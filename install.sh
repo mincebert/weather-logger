@@ -1,14 +1,25 @@
 # install.sh
-#
-# run as root
 
-for pkg in postgresql libglib2.0-dev python3-pip python3-psycopg2; do
-  apt install -y $pkg
+
+# various additional packages:
+#
+# * postgresql - database server and client utilities
+# * libglib2.0-dev - development libraries for Bluetooth modules
+
+for pkg in postgresql libglib2.0-dev; do
+  sudo apt install -y $pkg
 done
 
-for pypkg in btleWeatherStation; do
+
+# create virtual environment for Python and install modules
+
+python3 -m venv ~/.virtualenvs/weather
+. ~/.virtualenvs/weather/bin/activate
+
+for pypkg in psycopg btleWeatherStation; do
   pip3 install $pypkg
 done
+
 
 cat <<EOF -
 you also need to:
@@ -21,7 +32,9 @@ you also need to:
    $ psql -h localhost weather weather_admin
    weather=> \i database/weather.sql
 
-2. copy weather-log to ~/bin
+2. populate the 'location' and 'sensor-location' tables
 
-3. install the crontab
+3. copy weather-log to ~/bin
+
+4. install the crontab
 EOF
